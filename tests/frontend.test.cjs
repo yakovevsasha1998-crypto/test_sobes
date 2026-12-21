@@ -108,3 +108,47 @@ test('Сохранение восстанавливается после пов�
     assert.deepEqual(Demo.open().read(),Demo.initial());
   } finally { delete global.window; }
 });
+
+test('Страница связывает кнопки, форму, журнал, фильтр и сброс',async()=>{
+  // Минимальная подстановка DOM. Проверяем обработчики без сетевого доступа и браузера.
+  const fs=require('node:fs'), vm=require('node:vm'), path=require('node:path');
+  const read=file=>fs.readFileSync(path.join(__dirname,'../frontend',file),'utf8');
+  function control(){
+    return {
+      value:'', get valueAsNumber(){return Number(this.value);}, elements:[],
+      addEventListener(name,fn){this[name]=fn;}, select(){},
+      showModal(){this.open=true;}, close(){this.open=false;}
+    };
+  }
+  const dom=Object.fromEntries([...read('index.html').matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],control()]));
+  dom.fault.hidden=true;
+  const context=vm.createContext({
+    document:{getElementById:id=>dom[id],querySelectorAll:()=>[]},
+    window:{},location:{search:''},URLSearchParams,matchMedia:()=>({matches:false,addEventListener(){}}),
+    setTimeout(){},clearTimeout(){}
+  });
+  const click=(action,id=1)=>dom.screen.click({target:{closest:()=>({dataset:{action,id}})}});
+  for(const name of ['demo.js','api.js','view.js','app.js']) vm.runInContext(read(name),context);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.match(dom.screen.innerHTML,/Заказать партию/);
+  click('supply');
+  assert.equal(dom.quantity.value,10);
+  await dom.tradeForm.onsubmit({preventDefault(){}});
+  assert.match(dom.screen.innerHTML,/Продать за 100 ₽/);
+  click('serve');
+  assert.equal(dom.quantity.value,2);
+  await dom.tradeForm.onsubmit({preventDefault(){}});
+  click('log');
+  assert.match(dom.audit.textContent,/Касса 800 ₽. Итоги сходятся/);
+  dom.kind.value='sale';
+  dom.kind.onchange();
+  assert.match(dom.rows.innerHTML,/Продажа/);
+  assert.doesNotMatch(dom.rows.innerHTML,/Закупка/);
+  dom.search.value='Яблоки';
+  dom.search.oninput();
+  assert.match(dom.rows.innerHTML,/Нет операций/);
+  dom.history.close();
+  click('reset');
+  dom.resetDemo.onclick();
+  assert.match(dom.screen.innerHTML,/Заказать партию/);
+});
