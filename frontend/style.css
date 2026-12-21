@@ -1,0 +1,48 @@
+* {box-sizing:border-box}
+:root {color-scheme:light; font-family:Arial, sans-serif; color:#163d40; background:#f6f7ee; font-variant-numeric:tabular-nums}
+body {margin:0}
+main {max-width:1160px; margin:auto}
+.sr {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+#screen svg {display:block; width:100%; height:auto; user-select:none}
+@media (max-width:899px) {main {max-width:510px}}
+[role=button],button {cursor:pointer; touch-action:manipulation}
+[role=button] rect {transition:filter .12s}
+[role=button]:hover rect,button:enabled:hover {filter:brightness(.94)}
+[role=button]:focus-visible rect {stroke:#0f546e; stroke-width:3}
+[role=button]:active rect {filter:brightness(.86)}
+#screen[inert] {opacity:.65}
+button,input,select {font:inherit; border:1px solid #c9d9d3; border-radius:10px; padding:11px 15px; color:inherit; background:white}
+button {font-weight:700}
+button:disabled {opacity:.48; cursor:default}
+button.solid {background:#087763; color:white; border:0}
+:focus-visible {outline:3px solid #efa74b; outline-offset:2px}
+#note {margin:0 18px 22px; color:#536b68; font-size:14px; line-height:1.55}
+#toast {position:fixed; bottom:20px; left:50%; transform:translateX(-50%); pointer-events:none; padding:14px 20px; width:max-content; max-width:94vw; background:#163d40; color:white; border-radius:12px; box-shadow:0 4px 18px #163d4026; line-height:1.4; z-index:2}
+#toast:empty,#issue:empty {display:none}
+dialog {width:min(410px,94vw); max-width:unset; max-height:90dvh; padding:24px; border:1px solid #c9d9d3; border-radius:20px; color:inherit; box-shadow:0 16px 70px #123b3533}
+dialog::backdrop {background:#0b302e80}
+.row,.stepper,.filters {display:flex; align-items:center; justify-content:space-between; gap:10px}
+h2 {font-size:23px; margin:0; overflow-wrap:anywhere}
+.row .close[aria-label] {border:none; font-size:26px; padding:0 6px; color:#506c70}
+p {line-height:1.45}
+.hint {color:#506c70; margin:12px 0 18px}
+label {font-weight:600; font-size:15px}
+.stepper {margin:10px 0 20px}
+.stepper button {padding:8px; width:54px; font-size:24px; background:#e4f4ec}
+.stepper input {min-width:0; flex:1; text-align:center; font-size:20px; padding:10px; font-weight:700}
+#totals {background:#f2f6ef; border-radius:12px; padding:12px 14px; margin-bottom:18px}
+#totals .row {line-height:1.85}
+#issue {color:#953819}
+#submit {width:100%; padding:15px}
+#history {width:min(670px,94vw)}
+.filters {margin-bottom:13px}
+.filters input {flex:1; min-width:0}
+#rows {margin-bottom:16px}
+#rows article {border-bottom:1px solid #dfe7df; display:grid; grid-template-columns:1fr auto; gap:5px 12px; padding:13px 0; overflow-wrap:anywhere}
+#rows article small {color:#506c70; font-size:14px; grid-column:1/-1}
+#rows strong {white-space:nowrap}
+.plus {color:#087763}
+.minus {color:#b34821}
+#fault {margin:18px; padding:18px; background:#fff0d6; border-radius:12px; color:#853b12}
+#fault button {margin:8px}
+@media (max-width:480px) {dialog {padding:17px} .filters {display:grid; grid-template-columns:1fr} #rows article small {font-size:13px}}

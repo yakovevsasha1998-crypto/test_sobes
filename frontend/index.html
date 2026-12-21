@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163d40">
+  <title>Retail Tycoon — Ларёк</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="demo.js"></script>
+  <script defer src="api.js"></script>
+  <script defer src="view.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1 class="sr">Retail Tycoon</h1>
+    <div id="fault" role="alert" hidden>
+      <span></span><button id="retry">Загрузить состояние</button>
+    </div>
+    <div id="screen">Загружаем лавку…</div>
+    <p id="note"></p>
+    <noscript>Включите JavaScript, чтобы открыть ларёк.</noscript>
+  </main>
+  <aside id="toast" role="status" aria-live="polite"></aside>
+  <dialog id="trade" aria-labelledby="caption">
+    <form id="tradeForm">
+      <div class="row"><h2 id="caption"></h2><button type="button" class="close" aria-label="Закрыть">×</button></div>
+      <p class="hint" id="terms"></p>
+      <label for="quantity">Количество, шт.</label>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="Уменьшить">−</button>
+        <input id="quantity" type="number" inputmode="numeric" min="1" step="1" required>
+        <button type="button" id="plus" aria-label="Увеличить">+</button>
+      </div>
+      <div id="totals"></div>
+      <p id="issue" role="alert"></p>
+      <button id="submit" class="solid"></button>
+    </form>
+  </dialog>
+  <dialog id="history" aria-labelledby="historyTitle">
+    <div class="row"><h2 id="historyTitle">Журнал операций</h2><button class="close" aria-label="Закрыть">×</button></div>
+    <p class="hint" id="audit"></p>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Найти товар" aria-label="Поиск по товару">
+      <select id="kind" aria-label="Тип операции">
+        <option value="">Все операции</option>
+        <option value="purchase">Закупки</option>
+        <option value="sale">Продажи</option>
+      </select>
+    </div>
+    <div id="rows"></div>
+    <div class="row">
+      <button id="older" aria-label="К новым записям">Назад</button>
+      <span id="page"></span>
+      <button id="next" aria-label="К старым записям">Далее</button>
+    </div>
+  </dialog>
+  <dialog id="restart" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Начать демо заново?</h2>
+    <p>Касса вернётся к 1 000 ₽, склад и журнал демо очистятся только в этом браузере.</p>
+    <div class="row"><button class="close">Отмена</button><button id="resetDemo" class="solid">Начать заново</button></div>
+  </dialog>
+</body>
+</html>
