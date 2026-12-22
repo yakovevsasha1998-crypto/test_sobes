@@ -4,7 +4,7 @@
 
 **[Запуск](#запуск) · [Маршрут проверки](#маршрут-проверки) · [Игровые экраны](#экраны-игры) · [Работа с ИИ](docs/ai-log.md)**
 
-![День 11. Открыта вторая точка, 500 рублей уже выведено из кассы](docs/screens/payout.png)
+![День 11. Открыта вторая точка, 500 рублей уже выведено из кассы](docs/browser/05-network.png)
 
 Игровой прототип на Python, FastAPI, SQLAlchemy, Alembic и PostgreSQL. В браузере работают JavaScript и SVG без сборки. Цены, деньги и остатки контролирует сервер. Для локальной проверки можно выбрать SQLite. Внешние API, платные сервисы, ключи ИИ и регистрация не нужны.
 
@@ -73,13 +73,15 @@ SQLite и PostgreSQL хранят независимые игры. Смена р
 
 ## Экраны игры
 
-| Первая продажа | Новый магазин |
+Снимки сделаны в Chromium на чистой базе. Нажмите на изображение, чтобы открыть его в полном размере.
+
+| Первая продажа | Веса спроса |
 | --- | --- |
-| [![Восемь бутылок на складе](docs/screens/first-sale.png)](docs/screens/first-sale.png) | [![Вторая стадия игры](docs/screens/store.png)](docs/screens/store.png) |
+| [![Осталось 8 бутылок](docs/browser/02-sale.png)](docs/browser/02-sale.png) | [![Вода получила вес 2](docs/browser/03-demand.png)](docs/browser/03-demand.png) |
+| Магазин | Сверка по журналу |
+| [![Новая точка](docs/browser/04-store.png)](docs/browser/04-store.png) | [![Движения кассы и склада](docs/browser/06-ledger.png)](docs/browser/06-ledger.png) |
 
-[Стартовый экран](docs/screens/opening.png) · [Мобильный экран](docs/screens/payout-mobile.png)
-
-Изображения в docs/screens получены рендером игрового SVG по ответам приложения с SQLite. Для снимков из Chromium, включая открытый журнал и экран спроса, предусмотрен [сценарий Playwright](scripts/screenshots.cjs).
+[Стартовый экран](docs/browser/01-kiosk.png) · [Торговая сеть](docs/browser/05-network.png) · [Мобильный экран](docs/browser/07-mobile.png) · [Сценарий проверки](scripts/screenshots.cjs)
 
 ## Экономика и развитие
 
