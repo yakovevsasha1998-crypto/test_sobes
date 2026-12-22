@@ -16,6 +16,7 @@ __pycache__/
 
 # Логи
 *.log
-# Local game data
+# Локальное сохранение игры
 *.sqlite3*
 *.db
+node_modules/

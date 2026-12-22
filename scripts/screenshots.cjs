@@ -16,17 +16,22 @@ let server,browser;
 
 async function run(){
   fs.mkdirSync(output,{recursive:true});
-  execFileSync(python,['-m','alembic','upgrade','head'],opts);
-  server=spawn(python,['-m','uvicorn','app.main:app','--app-dir','backend','--host','127.0.0.1','--port','0'],opts);
-  let log='';
-  server.stderr.on('data',data=>{log+=data;});
   let url;
-  for(let i=0;i<200 && !url;i++){
-    if(server.exitCode!==null) break;
-    await wait(100);
-    url=log.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+  if (process.argv.includes('--ci-compose')) {
+    if(process.env.GITHUB_ACTIONS!=='true') throw Error('Только для изолированной базы CI');
+    url='http://127.0.0.1:8000';
+  } else {
+    execFileSync(python,['-m','alembic','upgrade','head'],opts);
+    server=spawn(python,['-m','uvicorn','app.main:app','--app-dir','backend','--host','127.0.0.1','--port','0'],opts);
+    let log='';
+    server.stderr.on('data',data=>{log+=data;});
+    for(let i=0;i<200 && !url;i++){
+      if(server.exitCode!==null) break;
+      await wait(100);
+      url=log.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+    }
+    if(!url) throw Error(log||'Сервер не запустился');
   }
-  if(!url) throw Error(log||'Сервер не запустился');
   browser=await chromium.launch();
   const page=await browser.newPage({viewport:{width:1280,height:1120}});
   const action=name=>page.locator('[data-action="'+name+'"]').click();

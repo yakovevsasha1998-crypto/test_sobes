@@ -1,0 +1,36 @@
+name: Проверка игровой смены
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Проверить API на временной SQLite и клиент на Node
+        run: |
+          python -m pip install -r backend/requirements.txt
+          python tests/test_game.py -v
+          node tests/frontend.test.cjs
+      - name: Поднять PostgreSQL и FastAPI в чистых контейнерах
+        run: bash scripts/compose.sh
+      - name: Пройти смену и открыть сеть через Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node scripts/screenshots.cjs --ci-compose
+      - name: Сохранить экраны игры
+        uses: actions/upload-artifact@v4
+        with:
+          name: retail-screens
+          path: docs/browser/*.png
+          if-no-files-found: error
