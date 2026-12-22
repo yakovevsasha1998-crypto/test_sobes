@@ -152,3 +152,35 @@ test('Страница связывает кнопки, форму, журнал
   dom.resetDemo.onclick();
   assert.match(dom.screen.innerHTML,/Заказать партию/);
 });
+
+test('Сеть открывает новые действия и корректно показывает переводы без товара',()=>{
+  const data = Demo.initial();
+  Object.assign(data,{level:3,stage:'Сеть',withdrawn:50,rule:{enabled:true},
+    shops:[{cash:1400},{cash:1000}],operations:[{
+      kind:'transfer_out',id:10,product_id:null,quantity:0,day:1,delta:-1000,
+      stock_after:null,cash_after:1400
+    }]});
+  assert.ok(validShop(data));
+  for (const mobile of [false,true]) {
+    const svg=View.render(data,mobile,false);
+    assert.match(svg,/network.svg/);
+    for(const action of ['growth','days','rule','weights','payout','catalog']){
+      assert.ok(svg.includes('data-action="'+action+'"'));
+    }
+  }
+});
+
+test('После смены точки и журнал, и покупки используют новый идентификатор',async()=>{
+  const urls=[];
+  const api=connectShop(async url=>{
+    urls.push(url);
+    return {ok:true,json:async()=>Demo.initial()};
+  });
+  api.select(2);
+  await api.read();
+  await api.act('simulate',{days:3});
+  await api.history({page:2,kind:'sale'});
+  await api.trade('purchase',1,5);
+  assert.deepEqual(urls, ['/api/shops/2','/api/shops/2/simulate',
+    '/api/shops/2/ledger?page=2&kind=sale','/api/shops/2/purchases']);
+});
