@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#163d40">
-  <title>Retail Tycoon — Ларёк</title>
+  <title>Retail Tycoon — Торговая сеть</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="demo.js"></script>
   <script defer src="api.js"></script>
   <script defer src="view.js"></script>
+  <script defer src="manage.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -22,6 +23,39 @@
     <noscript>Включите JavaScript, чтобы открыть ларёк.</noscript>
   </main>
   <aside id="toast" role="status" aria-live="polite"></aside>
+  <dialog id="manage" aria-labelledby="manageTitle">
+    <div class="row"><h2 id="manageTitle"></h2><button class="close" type="button" aria-label="Закрыть">×</button></div>
+    <form id="settings">
+      <div id="options"></div>
+      <p class="problem" role="alert" id="problem"></p>
+      <button id="apply" type="submit" class="solid"></button>
+    </form>
+  </dialog>
+  <dialog id="ledger" aria-labelledby="ledgerTitle">
+    <div class="row"><h2 id="ledgerTitle">Журнал точки</h2><button class="close" type="button" aria-label="Закрыть">×</button></div>
+    <p id="reconcile" class="hint"></p>
+    <form id="lookup">
+      <div class="filters">
+        <input name="q" type="search" placeholder="Поиск товара" aria-label="Товар" maxlength="100">
+        <select name="kind" aria-label="Тип операции">
+          <option value="">Все операции</option><option value="sale">Продажи</option>
+          <option value="purchase">Закупки</option><option value="withdrawal">Вывод</option>
+          <option value="transfer_in">Полученные переводы</option><option value="transfer_out">Переводы в филиал</option>
+        </select>
+        <select name="source" aria-label="Источник">
+          <option value="">Все источники</option><option value="manual">Вручную</option>
+          <option value="auto">Автозаказ</option><option value="simulation">Поток покупателей</option>
+        </select>
+      </div>
+      <div class="dates">
+        <label>С дня <input name="start" type="number" min="1" value="1" required></label>
+        <label>По <input name="end" type="number" min="1" required></label>
+        <button class="solid">Показать</button>
+      </div>
+    </form>
+    <div id="records" aria-live="polite"></div>
+    <div class="row"><button id="prevLog">Назад</button><small id="logPage"></small><button id="nextLog">Далее</button></div>
+  </dialog>
   <dialog id="trade" aria-labelledby="caption">
     <form id="tradeForm">
       <div class="row"><h2 id="caption"></h2><button type="button" class="close" aria-label="Закрыть">×</button></div>
