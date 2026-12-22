@@ -32,7 +32,7 @@ async function run(){
     }
     if(!url) throw Error(log||'Сервер не запустился');
   }
-  browser=await chromium.launch();
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
   const page=await browser.newPage({viewport:{width:1280,height:1120}});
   const action=name=>page.locator('[data-action="'+name+'"]').click();
   const shot=async name=>{
