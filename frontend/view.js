@@ -44,9 +44,9 @@ const ShopView = (() => {
     const x = small ? 12 : 20;
     return sprite('logo',x,small?21:23,small?3:4)
       + text(x+(small?43:60),small?44:52,'Retail Tycoon',small?19:27,ink,800)
-      + (small?'':text(280,50,'Ларёк «'+short(s.name,18)+'»',17,muted,600))
+      + (small?'':text(280,50,(s.stage||'Ларёк')+' «'+short(s.name,18)+'»',17,muted,600))
       + box(small?198:698,small?20:26,small?65:86,30,demo?'#ffebc1':'#d9f4e8',15)
-      + text(small?230:741,small?40:46,demo?'ДЕМО':'API',13,demo?'#81400f':green,700,'middle')
+      + text(small?230:741,small?40:46,demo?'ДЕМО':'ИГРА',13,demo?'#81400f':green,700,'middle')
       + text(small?368:879,small?42:48,'День '+s.day,small?16:17,ink,700,'end')
       + button(small?12:900,small?64:21,small?178:118,40,'Журнал','log',0,'plain')
       + button(small?199:1030,small?64:21,small?169:110,40,demo?'Сначала':'Обновить',demo?'reset':'reload',0,'plain');
@@ -102,7 +102,8 @@ const ShopView = (() => {
       const qty=fmt.format(p.stock)+' шт.', y=start+i*row;
       const icon=box(small?16:24,12,44,44,'#eff5ee',10)+sprite(productIcon(p.id),small?24:32,17,3);
       let item=box(small?16:24,0,w-(small?32:48),1,line,0)+icon
-        +text(small?73:84,small?29:40,short(p.name,small?15:21),17,ink,700);
+        +text(small?73:84,small?29:(p.supplier?29:40),short(p.name,small?15:21),17,ink,700);
+      if(p.supplier && !small) item+=text(84,50,p.supplier,13,muted);
       if(small) {
         item+=text(73,51,money(p.cost)+' → '+money(p.price),15,muted)
           +text(w-17,35,qty,15,p.stock?green:muted,700,'end');
@@ -118,19 +119,52 @@ const ShopView = (() => {
     if(!s.products.length) body+=text(25,51,'Каталог пуст',14,muted);
     return body;
   }
+  function controls(s, small) {
+    const w=small?356:1120;
+    const goal=s.goal, network=s.level===3;
+    const pct=goal ? Math.min(1,s.revenue/goal) : 1;
+    const total=s.shops.reduce((a,b)=>a+b.cash,0);
+    const label=network ? 'Две точки · '+money(total) : (s.level===1?'До магазина':'До сети')+' · '+Math.round(pct*100)+'%';
+    const caption=network ? 'Сумма в кассах сети' : 'Выручка '+money(s.revenue)+' из '+money(goal);
+    const a=small?16:22, y=small?16:20, width=small?324:286;
+    let ui=box(0,0,w,small?235:136,ink,16)
+      +text(a,y+14,label,small?17:19,white,700)
+      +text(a,y+37,caption,14,'#bde4da')
+      +box(a,y+49,width,7,'#386064',4)
+      +box(a,y+49,width*pct,7,'#ffce65',4)
+      +text(a,small?97:111,'Забрано владельцем · '+money(s.withdrawn),14,'#ffdf95',600);
+    const choices=[
+      [network?'Мои точки':pct===1?'Расширить':'Развитие','growth','bright'],
+      ['Прожить дни','days','green'],
+      [s.rule.enabled?'Автозаказ · вкл':'Автозаказ','rule','plain'],
+      ['Спрос','weights','plain'],
+      ['Забрать ₽','payout','plain'],
+      ['Поиск товара','catalog','plain']
+    ];
+    choices.forEach(([label,action,style],i)=>{
+      const x=small?16+i%2*167:344+i%3*254;
+      const top=small?108+Math.floor(i/2)*40:19+Math.floor(i/3)*54;
+      ui+=button(x,top,small?157:242,small?34:44,label,action,0,style,small?14:16);
+    });
+    return ui;
+  }
   function render(s,small=false,demo=true,scene='kiosk.svg') {
-    const w=small?380:1160, shelf=small?640:460;
+    const live=!demo && Boolean(s.rule);
+    if(live) scene=['','kiosk.svg','market.svg','network.svg'][s.level];
+    const w=small?380:1160, panel=small?640:460;
+    const shelf=panel+(live?(small?247:155):0);
     const h=shelf+(small?54:91)+s.products.length*(small?126:68)+29;
     const x=small?12:20, y=small?292:192, sw=small?356:744, sh=sw/3;
     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
       width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial, Liberation Sans, sans-serif"
-      role="group" aria-label="Ларёк «${escape(s.name)}». День ${s.day}">
+      role="group" aria-label="${escape(s.stage||'Ларёк')} «${escape(s.name)}». День ${s.day}">
       <defs><clipPath id="window"><rect width="${sw}" height="${sh}" rx="16"/></clipPath></defs>
       ${box(0,0,w,h,cream,0)}${header(s,small,demo)}${metrics(s,small)}
       <g transform="translate(${x} ${y})" clip-path="url(#window)">
         <image width="${sw}" height="${sh}" xlink:href="${scene}"/>
       </g>
       ${group(small?12:780,small?423:192,order(s,small))}
+      ${live?group(x,panel,controls(s,small)):''}
       ${group(x,shelf,inventory(s,small))}
     </svg>`;
   }

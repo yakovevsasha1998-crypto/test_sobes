@@ -3,17 +3,36 @@
   const {money, escape: esc, render} = ShopView;
   const demo = new URLSearchParams(location.search).get('mode') !== 'api';
   const client = demo ? Demo.open() : connectShop();
+  if (!demo) client.select(Number(sessionStorage.getItem('retail-point')) || 1);
   const narrow = matchMedia('(max-width: 899px)');
   let state, selection, timer, busy = false, page = 0;
   const product = id => state.products.find(p => p.id === id);
   const rub = n => money(n).replaceAll('\u00a0',' ');
 
+  const manage = !demo && management(client,()=>state, result=>{
+    state=result;
+    draw();
+    notify('Сохранено · '+state.name+' · День '+state.day);
+  },fault,id=>{
+    sessionStorage.setItem('retail-point',String(id));
+    client.select(id);
+    load();
+  });
   function draw() {
     if (!state) return;
     $('screen').innerHTML = render(state, narrow.matches, demo);
     $('note').textContent = demo
       ? (client.persistent ? 'Демо сохраняется в этом браузере.' : 'Хранилище недоступно. Демо работает до перезагрузки.')
-      : 'Режим API. Состояние загружается с сервера.';
+      : statusLine(state);
+    document.title='Retail Tycoon · '+state.name+' · День '+state.day;
+  }
+  function statusLine(s) {
+    const r=s.report;
+    const info=s.balanced?'Касса и склад сходятся.':'Есть расхождение с журналом.';
+    return info+' '+(r.sales||r.orders||r.missed||r.refused ?
+      'Продажи: '+r.sales+' · Автозаказы: '+r.orders+' · Ушли без товара: '+r.missed+
+      ' · Пропущено поставок из-за нехватки денег: '+r.refused :
+      'Включите автозаказ и нажмите «Прожить дни», чтобы запустить поток покупателей.');
   }
   function notify(message) {
     clearTimeout(timer);
@@ -39,7 +58,13 @@
       state = await client.read();
       $('fault').hidden = true;
       draw();
-    } catch (e) { fault(e.message); }
+    } catch (e) {
+      if (!demo && e.rejected) {
+        client.select(1);
+        sessionStorage.removeItem('retail-point');
+      }
+      fault(e.message);
+    }
     finally { lock(false); }
   }
   function summary() {
@@ -71,6 +96,7 @@
     $('caption').textContent = (buying ? 'Закупка' : 'Продажа')+' · '+item.name;
     $('terms').textContent = rub(buying ? item.cost : item.price) + ' за шт.  •  ' +
       (buying ? 'Можно купить до '+available : 'На складе '+item.stock) + ' шт.';
+    if (buying && item.supplier) $('terms').textContent+=' · Поставщик «'+item.supplier+'»';
     $('quantity').value = defaultQty;
     summary();
     $('trade').showModal();
@@ -121,6 +147,7 @@
     const button=event.target.closest('[data-action]');
     if (!button || busy || !state) return;
     const type=button.dataset.action;
+    if (manage && manage(type)) return;
     if (type==='log') {
       $('search').value=$('kind').value='';
       page=0;

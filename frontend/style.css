@@ -46,3 +46,34 @@ label {font-weight:600; font-size:15px}
 #fault {margin:18px; padding:18px; background:#fff0d6; border-radius:12px; color:#853b12}
 #fault button {margin:8px}
 @media (max-width:480px) {dialog {padding:17px} .filters {display:grid; grid-template-columns:1fr} #rows article small {font-size:13px}}
+#manage {width:min(496px,94vw)}
+#ledger {width:min(745px,96vw)}
+#settings .solid {width:100%; margin-top:12px; padding:14px}
+#settings label {display:flex; align-items:center; justify-content:space-between; margin:12px 0; gap:10px}
+#settings input[type=number] {width:122px}
+#settings input[type=checkbox] {width:22px; height:22px; accent-color:#087763}
+#settings input[type=search] {width:100%}
+.problem {color:#963815}
+.problem:empty {display:none}
+.tile {background:#f1f6ef; border-radius:12px; padding:12px 15px; margin:10px 0; line-height:1.55}
+.tile small {display:block; color:#48655e}
+.tile progress {width:100%; accent-color:#087763}
+.tile button {float:right}
+#reconcile {font-size:14px; padding:12px; background:#edf6ed; border-radius:12px}
+#records {margin:8px 0 16px}
+#records article {padding:10px 0; border-bottom:1px solid #dfe7df}
+#records small {display:block; color:#506c70; margin-top:5px; line-height:1.4}
+#records strong {white-space:nowrap}
+#lookup .filters > * {min-width:0; flex:1; padding-inline:9px}
+.dates {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.dates input {width:85px}
+.dates button {margin-left:auto}
+#note {background:#e2eee6; padding:12px 16px; border-radius:12px}
+@media (max-width:640px) {
+  #lookup .filters {display:grid; grid-template-columns:1fr 1fr}
+  #lookup input[type=search] {grid-column:span 2}
+  .dates input {width:65px; padding-inline:6px}
+  .dates {gap:6px}
+  .dates button {padding-inline:7px}
+  #records .row {font-size:14px}
+}
