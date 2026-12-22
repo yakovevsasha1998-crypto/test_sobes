@@ -16,3 +16,6 @@ __pycache__/
 
 # Логи
 *.log
+# Local game data
+*.sqlite3*
+*.db

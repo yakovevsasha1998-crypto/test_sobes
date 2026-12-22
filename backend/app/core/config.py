@@ -27,6 +27,3 @@ class Settings(BaseSettings):
             port=self.DB_PORT,
             database=self.DB_NAME,
         )
-
-
-settings = Settings()
